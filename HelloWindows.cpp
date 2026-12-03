@@ -89,20 +89,28 @@ LRESULT CALLBACK WinProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     switch (message)
     {
+
+    // Toda vez que eu redimensionar a janela o Windows vai recerber a mensagem WM_PAINT
     case WM_PAINT:
-        hdc = BeginPaint(hwnd, &ps);
 
-        GetClientRect(hwnd, &rect);
-        DrawText(hdc, "Oi Janela!", -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+        // Pega o contexto do dispositivo
+        hdc = BeginPaint(
+            hwnd, 
+            &ps // Região da janela que precisa ser repintado
+        );
 
+        GetClientRect(hwnd, &rect); // Area que eu posso usar
+        DrawText(hdc, "Texto centralizado", -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER); // Toda vez que redesenhar a janela vai ser escrito no meio
+
+        // Libera o contexto do dispositivo
         EndPaint(hwnd, &ps);
         return 0;
 
     case WM_DESTROY:
-        PostQuitMessage(0);
+        PostQuitMessage(0); // Sair da aplicação com o codigo de erro 0 (nenhum erro)
         return 0;
     }
-    return DefWindowProc(hwnd, message, wParam, lParam);
+    return DefWindowProc(hwnd, message, wParam, lParam); // Quando eu não trato todas as mensagens, essa função faz um tratamento padrão para mensagens não tratadas
 }
 
 //-------------------------------------------------------------------------------
