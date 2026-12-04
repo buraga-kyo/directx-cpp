@@ -4,7 +4,7 @@
 // Criação: 77 77 7777
 // Atualização: 777 77 7777
 //
-// Descrição: Modelo proposto para descrição de arquivos
+// Descrição: Será que eu vou ser o primeiro cara a fazer um mod de matar a lucia e ficar com a mandy no GTA6?
 */
 
 //#define WIN32_LEAN_AND_MEAN
@@ -15,6 +15,8 @@
 // inclui tipos básicos e funções da API Win32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <windowsx.h>
+#include "Resources.h"
 
 // protótipo do procedimento da janela
 LRESULT CALLBACK WinProc(HWND, UINT, WPARAM, LPARAM);
@@ -24,20 +26,20 @@ LRESULT CALLBACK WinProc(HWND, UINT, WPARAM, LPARAM);
 // programa principal
 int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ int nCmdShow)
 {
-    HWND         hwnd;        // identificador da janela
-    MSG          msg;         // mensagem
-    WNDCLASS     wndclass;    // classe da janela
-
-    wndclass.style = CS_HREDRAW | CS_VREDRAW; // Quando redimensionada se redesenhar
-    wndclass.lpfnWndProc = WinProc; // A função que vai tratar as mensagens enviadas para a janela se chama WinProc
-    wndclass.cbClsExtra = 0;
-    wndclass.cbWndExtra = 0;
-    wndclass.hInstance = hInstance; // Identificador da aplicação
-    wndclass.hIcon = LoadIcon(NULL, IDI_APPLICATION); // Icone da aplicação IDI_APPLICATION é um icone padrão
-    wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wndclass.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH); // cor de fundo da janela
-    wndclass.lpszMenuName = NULL; // Vai ter menu na janela? não = NULL
-    wndclass.lpszClassName = "BasicWindow"; // Esse nome vai ser usado na hora de criar uma janela
+    HWND         hwnd                                                                ;   // identificador da janela
+    MSG          msg                                                                 ;  // mensagem
+    WNDCLASS     wndclass                                                            ; // classe da janela
+                                                                                        
+    wndclass.style             = CS_HREDRAW | CS_VREDRAW                             ;          // Quando redimensionada se redesenhar
+    wndclass.lpfnWndProc       = WinProc                                             ;         // A função que vai tratar as mensagens enviadas para a janela se chama WinProc
+    wndclass.cbClsExtra        = 0                                                   ;        //
+    wndclass.cbWndExtra        = 0                                                   ;       //
+    wndclass.hInstance         =             hInstance                               ;      // Identificador da aplicação
+    wndclass.hIcon             = LoadIcon(   hInstance, MAKEINTRESOURCE(IDI_ICON))   ;     // LoadIcon(NULL, IDI_APPLICATION); // Icone da aplicação IDI_APPLICATION é um icone padrão
+    wndclass.hCursor           = LoadCursor( hInstance, MAKEINTRESOURCE(IDC_CURSOR)) ;    // LoadCursor(NULL, IDC_ARROW);
+    wndclass.hbrBackground     = (HBRUSH)GetStockObject(WHITE_BRUSH)                 ;   // cor de fundo da janela
+    wndclass.lpszMenuName      = NULL                                                ;  // Vai ter menu na janela? não = NULL
+    wndclass.lpszClassName     = "BasicWindow"                                       ; // Esse nome vai ser usado na hora de criar uma janela
 
     // Registrando a classe "BasicWindow"
     if (!RegisterClass(&wndclass))
@@ -46,38 +48,67 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         return 0;
     }
 
-    int windowWidth = GetSystemMetrics(SM_CXSCREEN);
-    int windowHeight = GetSystemMetrics(SM_CYSCREEN);
+    int windowWidth     = 960                                                   ;  //GetSystemMetrics(SM_CXSCREEN);
+    int windowHeight    = 540                                                   ; //GetSystemMetrics(SM_CYSCREEN);
+    int windowPosX      = GetSystemMetrics(SM_CXSCREEN) / 2 - windowWidth / 2   ;
+    int windowPosY      = GetSystemMetrics(SM_CYSCREEN) / 2 - windowHeight / 2  ;
 
     // Criando uma janela baseada na classe "BasicWindow" 
-    hwnd = CreateWindow
+    hwnd = CreateWindowEx
     (
-           "BasicWindow"   , // classe da janela
-           "Aplicação"     , // título da janela
-           WS_POPUP        , // estilo da janela
-           CW_USEDEFAULT   , // posição x inicial
-           CW_USEDEFAULT   , // posição y inicial
-           windowWidth     , // largura inicial
-           windowHeight    , // altura inicial
-           NULL            , // identificador da janela pai
-           NULL            , // identificador do menu
-           hInstance       , // identificador da aplicação
-           NULL
-    );                       // parâmetros de criação
+           NULL                        ,                     // Estilos extras
+           "BasicWindow"               ,                    // classe da janela
+           "Aplicação"                 ,                   // título da janela
+           WS_OVERLAPPED | WS_SYSMENU  ,                  // estilo da janela
+           windowPosX                  ,                 // posição x inicial
+           windowPosY                  ,                // posição y inicial
+           windowWidth                 ,               // largura inicial
+           windowHeight                ,              // altura inicial
+           NULL                        ,             // identificador da janela pai
+           NULL                        ,            // identificador do menu
+           hInstance                   ,           // identificador da aplicação
+           NULL                                   //
+    );                                           // parâmetros de criação
+
+    // o retangulo com o tamanho da area do cliente desejada
+    RECT winRect = { 0, 0, windowWidth, windowHeight };
+    
+    // ajuste do tamanho da janela
+    AdjustWindowRectEx
+    (
+        &winRect               ,
+        GetWindowStyle(hwnd)   ,
+        GetMenu(hwnd) != NULL  ,
+        GetWindowExStyle(hwnd)
+    );
+
+    // usado para centralizar janela na tela
+    windowPosX = (GetSystemMetrics(SM_CXSCREEN) / 2) - ((winRect.right - winRect.left) / 2);
+    windowPosY = (GetSystemMetrics(SM_CYSCREEN) / 2) - ((winRect.bottom - winRect.top) / 2);
+
+    MoveWindow
+    (
+        hwnd                          ,
+        windowPosX                    ,
+        windowPosY                    ,
+        winRect.right - winRect.left  ,
+        winRect.bottom - winRect.top  ,
+        TRUE
+    );
 
     // Mostra e atualiza a janela
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
 
-    // - Defina uma Window Class Name
-    // - Registre a Window Class Name
+      // - Defina uma Window Class Name
+     // - Registre a Window Class Name
     // - Crie uma janela beasada na Window Class Name
 
     // Tratamento de mensagens destinadas a janela da aplicação
     while (GetMessage(&msg, NULL, 0, 0))
     {
-        TranslateMessage(&msg); // Traduzir
-        DispatchMessage(&msg); // Envia a mensagem para ser processada no WinProc
+        TranslateMessage(&msg);  // Traduzir
+        DispatchMessage(&msg) ; // Envia a mensagem para ser processada no WinProc
     }
 
     // fim do programa
@@ -89,9 +120,9 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 // procedimento da janela
 LRESULT CALLBACK WinProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HDC         hdc;      // representa o dispositivo gráfico
-    PAINTSTRUCT ps;       // guarda região invalidada da janela
-    RECT        rect;     // região retângular
+    HDC         hdc  ;       // representa o dispositivo gráfico
+    PAINTSTRUCT ps   ;      // guarda região invalidada da janela
+    RECT        rect ;     // região retângular
 
     switch (message)
     {
