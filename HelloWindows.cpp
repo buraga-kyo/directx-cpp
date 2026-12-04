@@ -4,7 +4,7 @@
 // Criação: 77 77 7777
 // Atualização: 777 77 7777
 //
-// Descrição: Será que eu vou ser o primeiro cara a fazer um mod de matar a lucia e ficar com a mandy no GTA6?
+// Descrição: Modelo proposto para descrição de arquivos
 */
 
 //#define WIN32_LEAN_AND_MEAN
@@ -46,18 +46,24 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         return 0;
     }
 
+    int windowWidth = GetSystemMetrics(SM_CXSCREEN);
+    int windowHeight = GetSystemMetrics(SM_CYSCREEN);
+
     // Criando uma janela baseada na classe "BasicWindow" 
-    hwnd = CreateWindow("BasicWindow",                // classe da janela
-        "Aplicação",                  // título da janela
-        WS_OVERLAPPEDWINDOW,          // estilo da janela
-        CW_USEDEFAULT,                // posição x inicial
-        CW_USEDEFAULT,                // posição y inicial
-        CW_USEDEFAULT,                // largura inicial
-        CW_USEDEFAULT,                // altura inicial
-        NULL,                         // identificador da janela pai
-        NULL,                         // identificador do menu
-        hInstance,                    // identificador da aplicação
-        NULL);                        // parâmetros de criação
+    hwnd = CreateWindow
+    (
+           "BasicWindow"   , // classe da janela
+           "Aplicação"     , // título da janela
+           WS_POPUP        , // estilo da janela
+           CW_USEDEFAULT   , // posição x inicial
+           CW_USEDEFAULT   , // posição y inicial
+           windowWidth     , // largura inicial
+           windowHeight    , // altura inicial
+           NULL            , // identificador da janela pai
+           NULL            , // identificador do menu
+           hInstance       , // identificador da aplicação
+           NULL
+    );                       // parâmetros de criação
 
     // Mostra e atualiza a janela
     ShowWindow(hwnd, nCmdShow);
